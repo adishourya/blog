@@ -22,6 +22,7 @@ mostly computer science problem.
 == Basics of information theory
 #include("chap1.typ")
 == Introduction to combinatorial optimization
+// hello
 == Probabilistic toolbox
 
 = Part2 Independence
