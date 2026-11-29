@@ -233,3 +233,89 @@
     #if i + 1 < live.len() { link-to(live.at(i + 1), "next", "next →") } else { html.span[] }
   ]
 }
+
+// ---------- Field Guide layout: contents sidebar, home page ----------
+
+// Sidebar contents for a guide. On the front page (current: none) chapters link to their place
+// further down (#chNN); on a chapter page they link to the other chapter pages, and the current
+// chapter lists its sections. Links carry data-spy so the page highlights the one in view.
+#let guide-sidebar(slug, o, title, current: none) = {
+  let front = current == none
+  html.p(class: "side-guide")[#html.a(href: if front { "#top" } else { "../" + slug + ".html" })[#title]]
+  for p in o.parts {
+    if p.title != none { html.p(class: "side-part")[#p.title] }
+    html.ol[
+      #for c in p.chapters {
+        let cls = (if c.done { "done" } else if c.has-text { "progress" } else { "planned" }) + if current == c.num { " current" } else { "" }
+        let label = [#html.span(class: "n")[#pad2(c.num)]#html.span[#c.title]]
+        html.li(class: cls)[
+          #{
+            if not c.has-text { html.span[#label] }
+            else if front { html.elem("a", attrs: (href: "#" + chapter-id(c), data-spy: chapter-id(c)))[#label] }
+            else { html.a(href: pad2(c.num) + ".html")[#label] }
+          }
+          #if current == c.num and c.sections.len() > 0 {
+            html.ol(class: "side-secs")[
+              #for s in c.sections {
+                if s.has-text { html.li[#html.elem("a", attrs: (href: "#" + s.id, data-spy: s.id))[#s.title]] }
+                else { html.li[#html.span[#s.title]] }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+
+// One small square per chapter: filled = done, half = in progress, empty = planned.
+#let chapter-squares(o) = for c in chapters-of(o) {
+  html.elem("i", attrs: (class: "sq " + if c.done { "done" } else if c.has-text { "progress" } else { "planned" }, title: plain(c.title)))
+}
+
+// Static streamline line art for a card banner (no animation).
+#let _fmt2(v) = str(calc.round(v, digits: 1)).replace("\u{2212}", "-")
+#let card-lines(seed: 0, w: 360, h: 120) = html.elem("svg", attrs: (class: "card-art", viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none", "aria-hidden": "true"))[
+  #for i in range(6) {
+    let y0 = 14 + i * 19
+    let amp = 3 + calc.rem(i + seed, 3) * 2.5
+    let ph = (i + seed) * 0.8
+    let pts = range(0, w + 1, step: 8).map(x => str(x) + "," + _fmt2(y0 + amp * calc.sin(x / 34 + ph))).join(" ")
+    html.elem("polyline", attrs: (points: pts))
+  }
+]
+
+// "Pick up where you left off". The page ships a fallback (the first written chapter that isn't
+// finished yet, else the last written one); the reader's browser replaces it with the place they
+// actually stopped (saved by resume-js in lib/template.typ).
+#let resume-box(guides, outlines) = {
+  let written = guides.zip(outlines).map(((g, o)) => chapters-of(o).filter(c => c.has-text).map(c => (g: g, c: c))).flatten()
+  if written.len() == 0 { return }
+  let pick = written.find(x => not x.c.done)
+  if pick == none { pick = written.last() }
+  if pick == none { return }
+  html.a(class: "resume", id: "resume", href: chapter-path(pick.g.slug, pick.c))[
+    #html.p(class: "eyebrow")[Pick up where you left off]
+    #html.p(class: "r-guide")[#pick.g.title]
+    #html.p(class: "r-ch")[#pad2(pick.c.num) · #pick.c.title]
+    #html.p(class: "r-sec")[#if pick.c.done [latest chapter] else [in progress]]
+    #html.span(class: "r-bar")[#html.span(style: "width: 0%")[]]#html.span(class: "r-go")[Continue →]
+  ]
+}
+
+// The guides as cards: line art, source, title, summary, chapter squares and what comes next.
+#let guide-cards(guides, outlines) = html.ul(class: "guide-grid")[
+  #for (i, (g, o)) in guides.zip(outlines).enumerate() {
+    let nxt = chapters-of(o).find(c => not c.done)
+    html.li(class: "guide-card card-" + g.at("color", default: "sky"))[
+      #card-lines(seed: i)
+      #html.div(class: "card-body")[
+        #html.p(class: "guide-source")[#g.source]
+        #html.h3[#html.a(href: g.slug + ".html")[#g.title]]
+        #html.p(class: "guide-summary")[#g.summary]
+        #html.p(class: "guide-squares")[#chapter-squares(o)]
+        #html.p(class: "guide-next")[#if nxt != none [next: #nxt.title] else [all chapters written]]
+      ]
+    ]
+  }
+]

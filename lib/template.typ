@@ -5,14 +5,31 @@
 #let default-fonts = "https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap"
 
 // Applies a saved light/dark choice before first paint; light is the default.
-#let theme-init = "try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}"
+#let theme-init = "try{var r=document.documentElement,t=localStorage.getItem('theme');if(t)r.dataset.theme=t;if(localStorage.getItem('side-collapsed')==='1')r.classList.add('side-collapsed')}catch(e){}"
 #let theme-toggle-js = "(function(){var b=document.getElementById('theme-toggle'),r=document.documentElement;function sync(){b.setAttribute('aria-checked',r.dataset.theme==='dark'?'true':'false')}sync();b.addEventListener('click',function(){var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;sync();try{localStorage.setItem('theme',n)}catch(e){}})})()"
-// Phones: the sticky header slides away while scrolling down and comes back on scroll up.
-#let header-autohide-js = "(function(){var h=document.querySelector('.site-header'),mq=matchMedia('(max-width: 700px)'),y=scrollY;addEventListener('scroll',function(){var n=scrollY;if(!mq.matches||h.contains(document.activeElement)){h.classList.remove('is-hidden');y=n;return}if(Math.abs(n-y)<8)return;h.classList.toggle('is-hidden',n>y&&n>h.offsetHeight);y=n},{passive:true})})()"
 
 // Reading progress: marks a chapter read when its .read-mark scrolls into view, and fills every
 // .read-progress bar and the ✓ on read chapters in the contents (see progress-bar in lib/guides.typ).
 #let reading-js = "(function(){function key(g){return 'read:'+g}function get(g){try{return JSON.parse(localStorage.getItem(key(g))||'[]')}catch(e){return[]}}function paint(){document.querySelectorAll('.read-progress').forEach(function(el){var g=el.dataset.guide,t=+el.dataset.total,w=+el.dataset.width,n=Math.min(get(g).length,t),f=Math.round(w*n/t);el.querySelector('.toc-bar-fill').textContent='\u2588'.repeat(f);el.querySelector('.toc-bar-empty').textContent='\u2591'.repeat(w-f);el.querySelector('.read-count').textContent=n});document.querySelectorAll('.toc-item[data-chapter]').forEach(function(li){li.classList.toggle('is-read',get(li.dataset.guide).indexOf(li.dataset.chapter)>=0)})}function mark(g,c){var r=get(g);if(r.indexOf(c)<0){r.push(c);try{localStorage.setItem(key(g),JSON.stringify(r))}catch(e){}paint()}}paint();if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){mark(e.target.dataset.guide,e.target.dataset.chapter);io.unobserve(e.target)}})});document.querySelectorAll('.read-mark').forEach(function(m){io.observe(m)})})()"
+
+// Field Guide behaviour: contents highlighting (links with data-spy), collapsible sidebar, the phone
+// bottom sheet, the back-to-top pill, vim keys (j/k scroll, h/l previous/next section, gg/G top/bottom),
+// and "continue reading": chapter pages save the reader's place, the home page shows it.
+#let field-js = "(function(){var r=document.documentElement,b=document.body;
+var st=document.querySelector('.side-toggle');if(st)st.addEventListener('click',function(){var c=!r.classList.contains('side-collapsed');r.classList.toggle('side-collapsed',c);st.setAttribute('aria-expanded',!c);st.querySelector('.st-icon').textContent=c?'»':'«';try{localStorage.setItem('side-collapsed',c?'1':'0')}catch(e){}});
+if(st&&r.classList.contains('side-collapsed')){st.setAttribute('aria-expanded','false');st.querySelector('.st-icon').textContent='»'}
+var sb=document.querySelector('.sheet-btn');if(sb){sb.addEventListener('click',function(){var o=!b.classList.contains('sheet-open');b.classList.toggle('sheet-open',o);sb.setAttribute('aria-expanded',o)});document.querySelector('.side').addEventListener('click',function(e){if(e.target.closest('a'))b.classList.remove('sheet-open')})}
+var links=[].slice.call(document.querySelectorAll('[data-spy]')),targets=links.map(function(a){return document.getElementById(a.dataset.spy)}).filter(Boolean);
+if(targets.length&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('active',a.dataset.spy===e.target.id)})})},{rootMargin:'-20% 0px -70% 0px'});targets.forEach(function(t){io.observe(t)})}
+var p=document.querySelector('.top-pill');function tick(){p.classList.toggle('on',scrollY>innerHeight*.6)}addEventListener('scroll',tick,{passive:true});tick();p.addEventListener('click',function(){scrollTo({top:0})});
+var g=0;addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+var secs=[].slice.call(document.querySelectorAll('article h2, article h3, .flow-chapter'));function sec(d){var cur=-1;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=40)cur=i});var k=d>0?cur+1:(cur>=0&&secs[cur].getBoundingClientRect().top<-8?cur:cur-1);var s=secs[Math.max(0,Math.min(secs.length-1,k))];if(s)s.scrollIntoView()}
+switch(e.key){case'j':scrollBy(0,Math.round(innerHeight*.12));break;case'k':scrollBy(0,-Math.round(innerHeight*.12));break;case'l':sec(1);break;case'h':sec(-1);break;
+case'G':scrollTo({top:r.scrollHeight});break;case'g':if(g&&Date.now()-g<600){scrollTo({top:0});g=0}else g=Date.now();return;default:return}g=0;e.preventDefault()});
+var rs=b.dataset.resumeGuide;if(rs){var hs=[].slice.call(document.querySelectorAll('article h2[id], article h3[id]')),last=0;function save(){var now=Date.now();if(now-last<800)return;last=now;var h=r.scrollHeight-innerHeight,pct=h>0?Math.round(100*scrollY/h):100,cur=null;hs.forEach(function(x){if(x.getBoundingClientRect().top<innerHeight*.35)cur=x});
+try{localStorage.setItem('resume',JSON.stringify({guide:rs,chapter:b.dataset.resumeChapter,url:location.pathname+(cur?'#'+cur.id:''),section:cur?cur.textContent:'',pct:pct}))}catch(e){}}addEventListener('scroll',save,{passive:true})}
+var box=document.getElementById('resume');if(box){try{var d=JSON.parse(localStorage.getItem('resume')||'null');if(d&&d.url){box.href=d.url;box.querySelector('.r-guide').textContent=d.guide;box.querySelector('.r-ch').textContent=d.chapter;box.querySelector('.r-sec').textContent=(d.section?'§ '+d.section+' · ':'')+d.pct+'% read';box.querySelector('.r-bar span').style.width=d.pct+'%'}}catch(e){}}
+})()"
 
 // Sun and moon line icons for the theme switch.
 #let _icon(cls, ..paths) = html.elem("svg", attrs: (
@@ -27,6 +44,7 @@
 //   path    this page's output file (highlights the active nav link)
 //   base    prefix for site-relative links: "" at the root, "../" for pages in a subfolder
 //   info    key/value lines in the post header, e.g. (("source", [Hernán & Robins]), ("pages", [3–12]))
+//   sidebar contents for the collapsible left column (see guide-sidebar in lib/guides.typ)
 #let page-shell(
   path: "index.html",
   title: none,
@@ -36,7 +54,8 @@
   noindex: false,
   base: "",
   fonts: default-fonts,
-  jump: none,   // optional (href, label): an extra link in the sticky header, e.g. back to the contents
+  sidebar: none,  // contents for the left sidebar (articles); none = plain full-width page
+  resume: none,   // (guide: "…", chapter: "…") on chapter pages: saved as the reader's place
   body,
 ) = {
   let full-title = if title == none { site-title } else { title + " · " + site-title }
@@ -54,15 +73,13 @@
       #html.link(rel: "stylesheet", href: base + "style.css")
       #html.script(theme-init)
     ]
-    #html.body(class: "accent-" + accent + if path == "index.html" { " home" } else { "" })[
+    #let body-attrs = (class: "accent-" + accent + if path == "index.html" { " home" } else { "" }, id: "top")
+    #if resume != none { body-attrs.insert("data-resume-guide", resume.guide); body-attrs.insert("data-resume-chapter", resume.chapter) }
+    #html.elem("body", attrs: body-attrs)[
       #html.header(class: "site-header")[
-        #html.div(class: "wrap header-inner")[
+        #html.div(class: "header-inner")[
           #html.a(class: "brand", href: base + "index.html")[#site-title]
           #html.nav(class: "site-nav", aria-label: "Main")[
-            #if jump != none {
-              let (href, label) = jump
-              html.a(class: "jump", href: href, title: label)[↑#html.span(class: "jump-label")[ #label]]
-            }
             #for (href, label) in nav-links {
               if href == path {
                 html.a(href: base + href, aria-current: "page")[#label]
@@ -76,27 +93,38 @@
           ]
         ]
       ]
-      #html.main(class: "wrap")[
-        #html.article[
-          #if title != none {
-            html.header(class: "post-header")[
-              #html.h1[#title]
-              #for (key, value) in info {
-                html.p(class: "meta")[#html.span(class: "meta-key")[#key:]#html.span(class: "meta-value")[#value]]
-              }
-            ]
-          }
-          #body
-        ]
+      #let article-body = html.article[
+        #if title != none {
+          html.header(class: "post-header")[
+            #html.h1[#title]
+            #for (key, value) in info {
+              html.p(class: "meta")[#html.span(class: "meta-key")[#key:]#html.span(class: "meta-value")[#value]]
+            }
+          ]
+        }
+        #body
       ]
+      #if sidebar == none {
+        html.main(class: "page")[#article-body]
+      } else {
+        html.div(class: "layout")[
+          #html.nav(class: "side", aria-label: "Contents")[
+            #html.button(class: "side-toggle", type: "button", aria-expanded: true, title: "Collapse contents")[#html.span(class: "st-icon")[«]#html.span(class: "st-label")[ hide contents]]
+            #html.div(class: "side-body")[#sidebar]
+          ]
+          #html.main(class: "col")[#article-body]
+        ]
+        html.button(class: "sheet-btn", type: "button", aria-expanded: false)[☰ Contents]
+      }
       #html.footer(class: "site-footer")[
-        #html.div(class: "wrap")[
+        #html.div[
           #html.p[© #datetime.today().year() #site-author · Written in #link("https://typst.app")[Typst].]
         ]
       ]
+      #html.button(class: "top-pill", type: "button", aria-label: "Back to top")[↑ top]
       #html.script(theme-toggle-js)
-      #html.script(header-autohide-js)
       #html.script(reading-js)
+      #html.script(field-js)
     ]
   ]
 }

@@ -1,5 +1,5 @@
-/* Underclocked Thoughts art: the CPU brand mark and mascot, and the fluid line art (hero flow
-   around the mascot, streamline card banners, wave divider). The shared theme is assets/theme.css. */
+/* Underclocked Thoughts art: the CPU brand mark, plus styles for the line art still used in posts
+   (cylinder flow, wave divider). Motion is switched off by the shared theme (assets/theme.css). */
 :root { --brand-bg: var(--sun); --brand-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1e2b' stroke-width='2' stroke-linecap='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3Cpath d='M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4'/%3E%3Ccircle cx='10' cy='11' r='.6' fill='%231b1e2b'/%3E%3Ccircle cx='14' cy='11' r='.6' fill='%231b1e2b'/%3E%3C/svg%3E"); }
 .brand::before { background-size: 18px; }
 
@@ -38,15 +38,3 @@
 @keyframes flow { to { stroke-dashoffset: -36; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes wave-shift { to { transform: translateX(-40px); } }
-
-/* ---------- Type: Martian Mono everywhere ----------
-   Regular text = 250 (between ExtraLight 200 and Light 300; the font is variable), anything bold = Regular (400). No italics, and no faux bold/italic.
-   Overrides the shared theme (assets/theme.css), which stays identical across both blogs. */
-:root { --font-body: "Martian Mono", ui-monospace, monospace; --w-body: 250; --w-bold: 400;
-        --line: 2.35rem; /* line height (shared theme: 2.05rem); also sets paragraph and heading spacing */ }
-@media (max-width: 600px) { :root { --line: 1.85rem; } }   /* phones: tighter lines */
-body, body * { font-style: normal !important; font-synthesis: none; }
-h1, h2, h3, h4, h5, h6, b, strong, th, dt, summary,
-.brand, .callout-title, summary.toc-row::after, .toc-num, a.toc-title, .toc-status,
-.banner-name, .guide-progress { font-weight: var(--w-bold) !important; }
-.toc-status.progress, .toc-sec a.toc-title, .guide-progress .toc-bar { font-weight: var(--w-body) !important; }

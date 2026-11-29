@@ -5,9 +5,8 @@
 #import "lib/site.typ": site-title, site-tagline, site-fonts
 // This blog's fonts (lib/site.typ) instead of the shared template's default.
 #let page-shell = page-shell.with(fonts: site-fonts)
-#import "lib/guides.typ": outline-of, chapters-of, chapter-path, chapter-body, guide-flow, pad2, plain, progress-bar, toc, chapter-nav
+#import "lib/guides.typ": outline-of, chapters-of, chapter-path, chapter-body, guide-flow, pad2, plain, progress-bar, toc, chapter-nav, guide-sidebar, resume-box, guide-cards
 #import "posts/_posts.typ": guides
-#import "lib/art.typ": cylinder-flow, card-banner
 
 // Each guide's outline (contents, chapters, statuses), read from its headings once.
 #let outlines = guides.map(g => outline-of(g.body))
@@ -24,26 +23,15 @@
 #document("index.html", title: site-title)[
   #page-shell(path: "index.html")[
     #html.section(class: "hero")[
-      #html.div(class: "hero-text")[
+      #html.div[
         #html.h1(class: "hero-title")[#site-title]
-        #html.p(class: "hero-lede")[#site-tagline]
+        #html.p(class: "hero-lede")[#site-tagline Long books on statistical physics, computation and causality, read slowly and written up chapter by chapter.]
       ]
-      #html.div(class: "hero-art")[#cylinder-flow()]
+      #resume-box(guides, outlines)
     ]
-
-    #html.h2(class: "section-title")[Articles]
-    #html.ul(class: "guide-grid")[
-      #for (i, g) in guides.enumerate() {
-        html.li(class: "guide-card card-" + g.at("color", default: "sky"))[
-          #html.div(class: "card-art")[#card-banner(g.at("short", default: g.title), seed: i)]
-          #html.div(class: "card-body")[
-            #html.p(class: "guide-source")[#g.source]
-            #html.h3[#html.a(href: g.slug + ".html")[#g.title]]
-            #html.p(class: "guide-summary")[#g.summary]
-            #html.p(class: "guide-progress")[#progress-bar(outlines.at(i), guide: guides.at(i).slug, width: 12)]
-          ]
-        ]
-      }
+    #html.section(class: "home-section")[
+      #html.p(class: "eyebrow")[All guides]
+      #guide-cards(guides, outlines)
     ]
   ]
 ]
@@ -78,7 +66,7 @@
       info: (("source", g.source), ("progress", progress-bar(o, guide: g.slug))),
       description: g.summary,
       accent: g.at("color", default: "sky"),
-      jump: ("#contents", "Contents"),
+      sidebar: guide-sidebar(g.slug, o, g.title),
     )[
       #o.intro.join()
       #toc(g.slug, o)
@@ -101,7 +89,8 @@
         description: g.title + ", chapter " + str(c.num) + ": " + plain(c.title),
         accent: g.at("color", default: "sky"),
         base: "../",
-        jump: ("../" + g.slug + ".html#contents", "Contents"),
+        sidebar: guide-sidebar(g.slug, o, g.title, current: c.num),
+        resume: (guide: g.title, chapter: pad2(c.num) + " · " + plain(c.title)),
       )[
         #chapter-body(c)
         #chapter-nav(g.slug, o, c)
