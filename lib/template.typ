@@ -8,9 +8,18 @@
 #let theme-init = "try{var r=document.documentElement,t=localStorage.getItem('theme');if(t)r.dataset.theme=t;if(localStorage.getItem('side-collapsed')==='1')r.classList.add('side-collapsed')}catch(e){}"
 #let theme-toggle-js = "(function(){var b=document.getElementById('theme-toggle'),r=document.documentElement;function sync(){b.setAttribute('aria-checked',r.dataset.theme==='dark'?'true':'false')}sync();b.addEventListener('click',function(){var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;sync();try{localStorage.setItem('theme',n)}catch(e){}})})()"
 
-// Reading progress: marks a chapter read when its .read-mark scrolls into view, and fills every
-// .read-progress bar and the ✓ on read chapters in the contents (see progress-bar in lib/guides.typ).
-#let reading-js = "(function(){function key(g){return 'read:'+g}function get(g){try{return JSON.parse(localStorage.getItem(key(g))||'[]')}catch(e){return[]}}function paint(){document.querySelectorAll('.read-progress').forEach(function(el){var g=el.dataset.guide,t=+el.dataset.total,w=+el.dataset.width,n=Math.min(get(g).length,t),f=Math.round(w*n/t);el.querySelector('.toc-bar-fill').textContent='\u2588'.repeat(f);el.querySelector('.toc-bar-empty').textContent='\u2591'.repeat(w-f);el.querySelector('.read-count').textContent=n});document.querySelectorAll('.toc-item[data-chapter]').forEach(function(li){li.classList.toggle('is-read',get(li.dataset.guide).indexOf(li.dataset.chapter)>=0)})}function mark(g,c){var r=get(g);if(r.indexOf(c)<0){r.push(c);try{localStorage.setItem(key(g),JSON.stringify(r))}catch(e){}paint()}}paint();if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){mark(e.target.dataset.guide,e.target.dataset.chapter);io.unobserve(e.target)}})});document.querySelectorAll('.read-mark').forEach(function(m){io.observe(m)})})()"
+// Reading progress, by scroll: for each chapter the reader's browser remembers the furthest point
+// they reached (0–100 %), on the chapter's own page (body data-read-guide / data-read-chapter) or
+// in its copy on the guide's front page (section.flow-chapter[data-chapter]). Every .read-meter
+// shows the average over its guide's chapters (see read-meter in lib/guides.typ).
+#let read-js = "(function(){var b=document.body;function get(g){try{return JSON.parse(localStorage.getItem('readpct:'+g)||'{}')}catch(e){return{}}}
+function put(g,c,v){var d=get(g);v=Math.max(0,Math.min(100,Math.round(v)));if(v>(d[c]||0)){d[c]=v;try{localStorage.setItem('readpct:'+g,JSON.stringify(d))}catch(e){}return true}return false}
+function paint(){document.querySelectorAll('.read-meter').forEach(function(m){var d=get(m.dataset.guide),cs=m.dataset.chapters.split(','),t=0;cs.forEach(function(c){t+=d[c]||0});var p=Math.round(t/cs.length);
+m.querySelector('.rm-bar span').style.width=p+'%';m.querySelector('.rm-pct').textContent=p+'% read'})}
+var g=b.dataset.readGuide||(document.querySelector('.read-meter')||{dataset:{}}).dataset.guide,ch=b.dataset.readChapter,flows=[].slice.call(document.querySelectorAll('.flow-chapter[data-chapter]')),last=0,tmr=0;
+function track(){var changed=false,vh=innerHeight;if(ch){var h=document.documentElement.scrollHeight-vh;changed=put(g,ch,h>0?100*scrollY/h:100)}
+flows.forEach(function(f){var r=f.getBoundingClientRect();if(r.top<vh&&r.bottom>0)changed=put(g,f.dataset.chapter,100*(vh*.6-r.top)/r.height)||changed});if(changed)paint()}
+paint();if(g&&(ch||flows.length)){addEventListener('scroll',function(){var n=Date.now();if(n-last>150){last=n;track()}clearTimeout(tmr);tmr=setTimeout(track,250)},{passive:true});track()}})()"
 
 // Field Guide behaviour: contents highlighting (links with data-spy), collapsible sidebar, the phone
 // bottom sheet, the back-to-top pill, vim keys (j/k scroll, h/l previous/next section, gg/G top/bottom),
@@ -55,7 +64,7 @@ var box=document.getElementById('resume');if(box){try{var d=JSON.parse(localStor
   base: "",
   fonts: default-fonts,
   sidebar: none,  // contents for the left sidebar (articles); none = plain full-width page
-  resume: none,   // (guide: "…", chapter: "…") on chapter pages: saved as the reader's place
+  resume: none,   // on chapter pages: (guide: title, chapter: "01 · title", slug: "…", num: 1) — saved as the reader's place and used for reading progress
   body,
 ) = {
   let full-title = if title == none { site-title } else { title + " · " + site-title }
@@ -74,7 +83,10 @@ var box=document.getElementById('resume');if(box){try{var d=JSON.parse(localStor
       #html.script(theme-init)
     ]
     #let body-attrs = (class: "accent-" + accent + if path == "index.html" { " home" } else { "" }, id: "top")
-    #if resume != none { body-attrs.insert("data-resume-guide", resume.guide); body-attrs.insert("data-resume-chapter", resume.chapter) }
+    #if resume != none {
+      body-attrs.insert("data-resume-guide", resume.guide); body-attrs.insert("data-resume-chapter", resume.chapter)
+      if "slug" in resume { body-attrs.insert("data-read-guide", resume.slug); body-attrs.insert("data-read-chapter", str(resume.num)) }
+    }
     #html.elem("body", attrs: body-attrs)[
       #html.header(class: "site-header")[
         #html.div(class: "header-inner")[
@@ -123,7 +135,7 @@ var box=document.getElementById('resume');if(box){try{var d=JSON.parse(localStor
       ]
       #html.button(class: "top-pill", type: "button", aria-label: "Back to top")[↑ top]
       #html.script(theme-toggle-js)
-      #html.script(reading-js)
+      #html.script(read-js)
       #html.script(field-js)
     ]
   ]

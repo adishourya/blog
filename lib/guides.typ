@@ -130,17 +130,16 @@
 }
 
 #let guide-flow(slug, o) = for c in chapters-of(o).filter(c => c.has-text) {
-  html.section(class: "flow-chapter", id: chapter-id(c))[
+  html.elem("section", attrs: (class: "flow-chapter", id: chapter-id(c), data-chapter: str(c.num)))[
     #html.h2(class: "flow-chapter-title")[
       #html.span(class: "flow-chapter-num")[#pad2(c.num)]
       #c.title
     ]
     #chapter-body((..c, body: c.body.map(_unlabel)), shift: 0)
     #html.p(class: "flow-chapter-end")[
-      #html.a(href: "#contents")[↑ contents]
+      #html.a(href: "#top")[↑ top]
       #html.a(href: chapter-path(slug, c))[open this chapter on its own page →]
     ]
-    #read-mark(slug, c)
   ]
 }
 
@@ -150,17 +149,16 @@
   html.span(class: "toc-status progress")[\[in progress\]]
 }
 
-// Reading progress: "[██████░░░░] 10 / 23 chapters read". The reader's browser remembers which
-// chapters they reached the end of (localStorage, see reading-js in lib/template.typ); the page
-// ships an empty bar that the script fills in. Total = chapters that have text.
-#let progress-bar(o, guide: none, width: 22) = {
-  let total = chapters-of(o).filter(c => c.has-text).len()
-  if total == 0 { return [nothing to read yet] }
-  html.elem("span", attrs: (class: "read-progress", data-guide: guide, data-total: str(total), data-width: str(width)))[
-    #html.span(class: "toc-bar")[\[#html.span(class: "toc-bar-fill")[]#html.span(class: "toc-bar-empty")[#("░" * width)]\]]
-    #html.span(class: "read-count")[0] \/ #str(total) chapters read
+// How much of a guide this reader has read: the average, over its written chapters, of how far
+// they scrolled through each (remembered in their browser by read-js in lib/template.typ).
+#let read-meter(slug, o) = {
+  let nums = chapters-of(o).filter(c => c.has-text).map(c => str(c.num))
+  if nums.len() == 0 { return [coming soon] }
+  html.elem("span", attrs: (class: "read-meter", data-guide: slug, data-chapters: nums.join(",")))[
+    #html.span(class: "rm-bar")[#html.span(style: "width: 0%")[]]#html.span(class: "rm-pct")[0% read]
   ]
 }
+#let progress-bar(o, guide: none, width: 22) = read-meter(guide, o)   // old name, kept for compatibility
 
 #let toc-legend = html.p(class: "toc-legend")[
   #html.span[#_status(true) written]
@@ -226,7 +224,6 @@
   let link-to(x, cls, label) = html.a(class: cls, href: pad2(x.num) + ".html")[
     #html.elem("small")[#label] #pad2(x.num) #x.title
   ]
-  read-mark(slug, c)
   html.nav(class: "chapter-nav", aria-label: "Chapters")[
     #if i > 0 { link-to(live.at(i - 1), "prev", "← previous") } else { html.span[] }
     #html.a(class: "up", href: "../" + slug + ".html")[Contents]
@@ -243,34 +240,27 @@
   let front = current == none
   html.p(class: "side-guide")[#html.a(href: if front { "#top" } else { "../" + slug + ".html" })[#title]]
   for p in o.parts {
+    let written = p.chapters.filter(c => c.has-text)
+    if written.len() == 0 { continue }
     if p.title != none { html.p(class: "side-part")[#p.title] }
     html.ol[
-      #for c in p.chapters {
-        let cls = (if c.done { "done" } else if c.has-text { "progress" } else { "planned" }) + if current == c.num { " current" } else { "" }
+      #for c in written {
         let label = [#html.span(class: "n")[#pad2(c.num)]#html.span[#c.title]]
-        html.li(class: cls)[
+        html.li(class: if current == c.num { "current" } else { "" })[
           #{
-            if not c.has-text { html.span[#label] }
-            else if front { html.elem("a", attrs: (href: "#" + chapter-id(c), data-spy: chapter-id(c)))[#label] }
+            if front { html.elem("a", attrs: (href: "#" + chapter-id(c), data-spy: chapter-id(c)))[#label] }
             else { html.a(href: pad2(c.num) + ".html")[#label] }
           }
-          #if current == c.num and c.sections.len() > 0 {
+          #let secs = c.sections.filter(s => s.has-text)
+          #if current == c.num and secs.len() > 0 {
             html.ol(class: "side-secs")[
-              #for s in c.sections {
-                if s.has-text { html.li[#html.elem("a", attrs: (href: "#" + s.id, data-spy: s.id))[#s.title]] }
-                else { html.li[#html.span[#s.title]] }
-              }
+              #for s in secs { html.li[#html.elem("a", attrs: (href: "#" + s.id, data-spy: s.id))[#s.title]] }
             ]
           }
         ]
       }
     ]
   }
-}
-
-// One small square per chapter: filled = done, half = in progress, empty = planned.
-#let chapter-squares(o) = for c in chapters-of(o) {
-  html.elem("i", attrs: (class: "sq " + if c.done { "done" } else if c.has-text { "progress" } else { "planned" }, title: plain(c.title)))
 }
 
 // Static streamline line art for a card banner (no animation).
@@ -285,36 +275,31 @@
   }
 ]
 
-// "Pick up where you left off". The page ships a fallback (the first written chapter that isn't
-// finished yet, else the last written one); the reader's browser replaces it with the place they
-// actually stopped (saved by resume-js in lib/template.typ).
+// "Pick up where you left off". The page ships a fallback (the first chapter); the reader's browser
+// replaces it with the place they actually stopped (saved by field-js in lib/template.typ).
 #let resume-box(guides, outlines) = {
   let written = guides.zip(outlines).map(((g, o)) => chapters-of(o).filter(c => c.has-text).map(c => (g: g, c: c))).flatten()
   if written.len() == 0 { return }
-  let pick = written.find(x => not x.c.done)
-  if pick == none { pick = written.last() }
-  if pick == none { return }
+  let pick = written.first()
   html.a(class: "resume", id: "resume", href: chapter-path(pick.g.slug, pick.c))[
     #html.p(class: "eyebrow")[Pick up where you left off]
     #html.p(class: "r-guide")[#pick.g.title]
     #html.p(class: "r-ch")[#pad2(pick.c.num) · #pick.c.title]
-    #html.p(class: "r-sec")[#if pick.c.done [latest chapter] else [in progress]]
+    #html.p(class: "r-sec")[start reading]
     #html.span(class: "r-bar")[#html.span(style: "width: 0%")[]]#html.span(class: "r-go")[Continue →]
   ]
 }
 
-// The guides as cards: line art, source, title, summary, chapter squares and what comes next.
+// The guides as cards: line art, source, title, summary and how much this reader has read.
 #let guide-cards(guides, outlines) = html.ul(class: "guide-grid")[
   #for (i, (g, o)) in guides.zip(outlines).enumerate() {
-    let nxt = chapters-of(o).find(c => not c.done)
     html.li(class: "guide-card card-" + g.at("color", default: "sky"))[
       #card-lines(seed: i)
       #html.div(class: "card-body")[
         #html.p(class: "guide-source")[#g.source]
         #html.h3[#html.a(href: g.slug + ".html")[#g.title]]
         #html.p(class: "guide-summary")[#g.summary]
-        #html.p(class: "guide-squares")[#chapter-squares(o)]
-        #html.p(class: "guide-next")[#if nxt != none [next: #nxt.title] else [all chapters written]]
+        #html.p(class: "guide-read")[#read-meter(g.slug, o)]
       ]
     ]
   }

@@ -25,7 +25,7 @@
     #html.section(class: "hero")[
       #html.div[
         #html.h1(class: "hero-title")[#site-title]
-        #html.p(class: "hero-lede")[#site-tagline Long books on statistical physics, computation and causality, read slowly and written up chapter by chapter.]
+        #html.p(class: "hero-lede")[#site-tagline]
       ]
       #resume-box(guides, outlines)
     ]
@@ -69,7 +69,6 @@
       sidebar: guide-sidebar(g.slug, o, g.title),
     )[
       #o.intro.join()
-      #toc(g.slug, o)
       #o.after.join()
       #guide-flow(g.slug, o)
     ]
@@ -78,7 +77,7 @@
   for c in chapters-of(o).filter(c => c.has-text) {
     let info = (
       ("article", html.a(href: "../" + g.slug + ".html")[#g.title]),
-      ("chapter", [#pad2(c.num)#if not c.done [ (in progress)]]),
+      ("chapter", [#pad2(c.num)]),
     )
     if c.pages != none { info.push(("pages", [#g.source, pp. #c.pages])) }
     document(chapter-path(g.slug, c), title: plain(c.title))[
@@ -90,7 +89,7 @@
         accent: g.at("color", default: "sky"),
         base: "../",
         sidebar: guide-sidebar(g.slug, o, g.title, current: c.num),
-        resume: (guide: g.title, chapter: pad2(c.num) + " · " + plain(c.title)),
+        resume: (guide: g.title, chapter: pad2(c.num) + " · " + plain(c.title), slug: g.slug, num: c.num),
       )[
         #chapter-body(c)
         #chapter-nav(g.slug, o, c)

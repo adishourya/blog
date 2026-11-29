@@ -6,7 +6,7 @@
 #import "@preview/fletcher:0.5.8" as fletcher: node, edge
 
 // Palette names usable anywhere a colour is expected. Values live in assets/style.css.
-#let _palette = ("coral", "sun", "mint", "sky", "grape")
+#let _palette = ("green", "coral", "sun", "mint", "sky", "grape")
 
 // Turn a colour argument into a CSS value: a palette name, a "#hex" string, or a Typst colour.
 #let _css-color(c) = {
@@ -27,16 +27,16 @@
 //
 //   #callout(title: "Definition — Stream function", color: "sky")[ ... ]
 //
-//   title   optional label, drawn as a pill
-//   color   main colour: title pill, and the background tint when `fill` is auto
-//           palette name ("coral" | "sun" | "mint" | "sky" | "grape"), "#hex" or rgb(...)
-//   fill    background; auto = light tint of `color`, none = page background
-//   stroke  border colour; auto = the usual ink outline
+//   title   optional label, drawn small and coloured at the top of the panel
+//   color   colour of the heading label (the panel itself stays neutral); default "green"
+//           palette name ("green" | "coral" | "sun" | "mint" | "sky" | "grape"), "#hex" or rgb(...)
+//   fill    background; auto = the neutral panel colour, none = page background
+//   stroke  border colour; auto = the neutral hairline
 //   border  "solid" | "dashed" | "dotted" | "left" (accent bar only) | "none"
-//   shadow  the chunky "pressable" bottom shadow
+//   shadow  ignored (kept so older posts still compile)
 #let callout(
   title: none,
-  color: "sun",
+  color: "green",
   fill: auto,
   stroke: auto,
   border: "solid",

@@ -10,7 +10,7 @@
 #import "../lib/components.typ": *
 
 // ---------------------------------------------------------------------
-// callout: the one box for everything. Default is a yellow TL;DR box.
+// callout: the one box for everything. Default: neutral panel, green heading.
 // ---------------------------------------------------------------------
 #callout(title: "From the Guide")[
   This page is a working example. Each section shows one feature, and the
@@ -41,14 +41,14 @@ Term lists use `/ Term: description`:
 
 = Headings
 
-Each level is a little quieter than the one above. The page title comes from the registry,
-so `=` (like "Headings" just above) is the biggest heading you write: a solid rule with a clay bar.
+Each level is a little smaller and quieter than the one above. The page title comes from the
+registry, so `=` (like "Headings" just above) is the biggest heading you write.
 
-== `==`: a thin faint rule with a shorter clay bar
+== `==`: one step smaller
 
-=== `===`: just a short clay bar
+=== `===`: smaller again
 
-==== `====`: a small clay square in front
+==== `====`: body-sized, in the body colour
 
 ===== `=====`: muted small caps
 
@@ -71,15 +71,19 @@ Math is exported as native MathML, so it is crisp at any zoom and needs no JavaS
 
 = Callout boxes
 
-There is one box, `#callout`, and you style it with arguments. With no arguments it's a
-yellow box with an ink outline and the chunky shadow:
+There is one box, `#callout`. It draws a neutral panel with a thin border, and the title is
+a small coloured heading at the top. By default the heading is Everforest green:
 
 #callout(title: "Takeaway")[
-  `#callout(title: "Takeaway")[...]`. The title is optional.
+  `#callout(title: "Takeaway")[...]`. The title is optional; leave it out for a plain panel.
+  This is the look from the mockups: neutral panel, green heading.
 ]
 
-`color` takes a palette name (`"coral"`, `"sun"`, `"mint"`, `"sky"`, `"grape"`),
-a hex string, or any Typst colour. It sets the title pill and a light background tint:
+== Colour
+
+`color` changes only the colour of the heading; the panel stays the same. Use a palette
+name, `"green"` (default), `"coral"`, `"sun"`, `"mint"`, `"sky"` or `"grape"`, which
+follows light and dark mode automatically:
 
 #callout(title: "Definition — Stream function", color: "sky")[
   For 2-D incompressible flow, $psi$ is defined by
@@ -91,41 +95,71 @@ a hex string, or any Typst colour. It sets the title pill and a light background
   around a material loop is constant: $ (D Gamma) / (D t) = 0 $
 ]
 
-`fill` sets the background exactly, and `stroke` sets the border colour:
+#callout(title: "Remark", color: "mint")[
+  `color: "mint"`, good for asides that are worth reading but not essential.
+]
 
-#callout(title: "Custom colours", color: "#0f766e", fill: "#ccfbf1", stroke: "#0f766e")[
+#callout(title: "Careful", color: "coral")[
+  `color: "coral"` for warnings and common mistakes.
+]
+
+A hex string (`"#0f766e"`) or any Typst colour (`rgb(...)`, `olive`, `teal`) works too, but it
+stays the same in dark mode, so prefer the palette names.
+
+== Fill and border colour
+
+`fill` gives the panel an exact background colour, and `stroke` sets the border colour. The text switches to dark or light automatically so it stays readable on your fill.
+`fill: none` makes the panel transparent:
+
+#callout(title: "Exact colours", color: "#0f766e", fill: "#ccfbf1", stroke: "#0f766e")[
   `color: "#0f766e", fill: "#ccfbf1", stroke: "#0f766e"`
 ]
 
-`border` is `"solid"` (default), `"dashed"`, `"dotted"`, `"left"` (an accent bar only)
-or `"none"`. `shadow: false` removes the bottom shadow:
-
-#callout(title: "Remark", color: "mint", border: "dashed", shadow: false)[
-  `border: "dashed", shadow: false`: softer, for asides and caveats.
+#callout(title: "Transparent", color: "sky", fill: none)[
+  `color: "sky", fill: none`: just the border and heading.
 ]
 
-#callout(color: "coral", border: "left")[
-  `border: "left"` with no title: a quiet side note, good for citations or fun-fact tangents.
+== Border style
+
+`border` is `"solid"` (default), `"dashed"`, `"dotted"`, `"left"` or `"none"`:
+
+#callout(title: "Dashed", color: "mint", border: "dashed")[
+  `border: "dashed"`: softer, for optional detours.
 ]
 
-#callout(title: "Any Typst colour", color: rgb("#ff9f1c"), stroke: rgb("#ff9f1c"), fill: none, border: "dotted")[
-  `color: rgb("#ff9f1c"), stroke: rgb("#ff9f1c"), fill: none, border: "dotted"`: transparent background.
+#callout(color: "sky", border: "left")[
+  `border: "left"`, no title: only a coloured bar on the left. A quiet side note, good for
+  citations or fun-fact tangents.
 ]
 
-= Line art & animation
+#callout(title: "No border", color: "sun", border: "none")[
+  `border: "none"`: only the panel.
+]
 
-`#cylinder-flow()` draws the animated hero figure: the CPU mascot sitting in a stream, with streamlines of potential flow
+== Suggested uses
+
+/ In short (top of a chapter): `#callout(title: "In short")[...]` (default green).
+/ Definition: `color: "sky"`.
+/ Theorem / result: `color: "grape"`.
+/ Remark or aside: `color: "mint"`, or `border: "left"` without a title.
+/ Warning: `color: "coral"`.
+
+`shadow:` from the old theme is still accepted but no longer does anything.
+
+= Line art
+
+`#cylinder-flow()` draws a line-art figure: the CPU mascot sitting in a stream, with streamlines of potential flow
 past a cylinder, computed from $psi = U y (1 - R^2 \/ r^2)$, with a vortex street in the wake.
 
 #figure-box(caption: [Potential flow past a cylinder, from `#cylinder-flow()`.])[
   #cylinder-flow()
 ]
 
-`#flow-divider()` is an animated wave for separating big sections:
+`#flow-divider()` is a wave line for separating big sections:
 
 #flow-divider()
 
-Animations stop automatically for readers who turn on "reduce motion".
+The site has no animations, so both are static.
 
 = Quick diagrams
 

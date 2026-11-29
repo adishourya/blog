@@ -7,7 +7,7 @@
   --line: #e0dcc7; --edge: #c9c4ad;
   --accent: #8da101; --accent2: #35a77c; --warn: #dfa000;
   /* palette used by callouts and cards (names kept from the old theme) */
-  --coral: #f85552; --sun: #dfa000; --mint: #35a77c; --sky: #3a94c5; --grape: #df69ba; --clay: #f57d26;
+  --coral: #f85552; --sun: #dfa000; --mint: #35a77c; --sky: #3a94c5; --grape: #df69ba; --clay: #f57d26; --green: #8da101;
   --code-bg: #f4f0d9;
   --font-head: "Martian Mono", ui-monospace, monospace;
   --font-body: "Martian Mono", ui-monospace, monospace;
@@ -23,7 +23,7 @@
   --bg: #000; --surface: #0b0c0b; --surface2: #121412; --ink: #d3c6aa; --strong: #e8dcc0; --muted: #859289;
   --line: #1e221e; --edge: #2c322c;
   --accent: #a7c080; --accent2: #83c092; --warn: #dbbc7f;
-  --coral: #e67e80; --sun: #dbbc7f; --mint: #83c092; --sky: #7fbbb3; --grape: #d699b6; --clay: #e69875;
+  --coral: #e67e80; --sun: #dbbc7f; --mint: #83c092; --sky: #7fbbb3; --grape: #d699b6; --clay: #e69875; --green: #a7c080;
   --code-bg: #0b0c0b;
   color-scheme: dark;
 }
@@ -109,7 +109,6 @@ button { font: inherit; color: inherit; }
 .side a.active { color: var(--accent) !important; border-left-color: var(--accent); }
 .side ol.side-secs { border-left: 0; margin: 0 0 0.4em 3.4ch; }
 .side ol.side-secs a { padding-left: 1ch; font-size: 0.95em; }
-.side li.done > a .n::after { content: " ✓"; color: var(--accent2); }
 .side-collapsed .layout { grid-template-columns: 2.6rem minmax(0, 1fr); }
 .side-collapsed .side-body, .side-collapsed .st-label { display: none; }
 .side-collapsed .side-toggle { padding: 0.15em 0.8ch; }
@@ -159,22 +158,21 @@ h5 { font-size: 1em; margin: 1.4em 0 0.3em; color: var(--ink); }
 h6 { font-size: 0.92em; margin: 1.2em 0 0.25em; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: 0.06em; }
 h2[id], h3[id], .flow-chapter, #contents { scroll-margin-top: 24px; }
 
-/* ---------- callouts: tinted panel, title as a small coloured label ---------- */
+/* ---------- callouts: neutral panel; `color` only colours the heading label ---------- */
 .callout {
-  --c: var(--sun);
+  --c: var(--green);
   margin: 1.6em 0; padding: 0.9em 1.6ch 0.3em; border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line));
-  background: color-mix(in srgb, var(--c) 8%, var(--bg));
+  border: 1px solid var(--line); background: var(--surface);
 }
 .callout[style*="--c-fill"] { background: var(--c-fill); }
 .callout[style*="--c-stroke"] { border-color: var(--c-stroke); }
 .callout.border-dashed { border-style: dashed; }
 .callout.border-dotted { border-style: dotted; }
 .callout.border-none { border-color: transparent; }
-.callout.border-left { border-width: 0 0 0 3px; border-radius: 0 8px 8px 0; border-color: var(--c); }
+.callout.border-left { border-width: 0 0 0 3px; border-radius: 0 8px 8px 0; border-color: var(--c-stroke, var(--c)); }
 .callout-title {
   margin: 0 0 0.4em; font-size: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; font-weight: var(--w-bold);
-  color: color-mix(in srgb, var(--c) 80%, var(--strong));
+  color: var(--c);
 }
 .callout > :last-child { margin-bottom: 0.6em; }
 .callout code { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -278,10 +276,12 @@ a.toc-title:hover { color: var(--accent); }
 .card-body h3 a::after { content: ""; position: absolute; inset: 0; }   /* whole card is clickable */
 .guide-source { font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .guide-summary { color: var(--muted); font-size: 0.88em; }
-.guide-next { color: var(--muted); font-size: 0.8em; margin-top: auto !important; }
-.sq { display: inline-block; width: 0.62em; height: 0.62em; margin: 0 0.14em 0.05em 0; border: 1px solid var(--muted); border-radius: 2px; vertical-align: middle; }
-.sq.done { background: var(--accent); border-color: var(--accent); }
-.sq.progress { background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); border-color: var(--warn); }
+.guide-read { margin-top: auto !important; padding-top: 0.4em; }
+/* reading progress (scroll-based, per reader): a thin bar and "NN% read" */
+.read-meter { display: inline-flex; align-items: center; gap: 1.2ch; }
+.rm-bar { display: inline-block; width: 8rem; height: 3px; border-radius: 3px; background: var(--line); }
+.rm-bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.rm-pct { color: var(--muted); font-size: 0.85em; }
 .home-section + .home-section { margin-top: 4em; }
 
 /* ---------- footer, small screens ---------- */

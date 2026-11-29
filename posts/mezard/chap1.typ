@@ -1,6 +1,6 @@
 #import "../../lib/components.typ": *
 
-#callout(title: "Further reading", color: olive)[
+#callout(title: "Further reading")[
 Before we move ahead with the section. #link("https://www.inference.org.uk/mackay/itila/")[Information Theory by David J. C MacKay] is a highly suggested read if you ever get interested in information theory and its applications. We will only go over quick instincts of information theory; which i believe is a poor substitute for the book, but is still replete for our current needs.
 ]
 
@@ -90,7 +90,7 @@ If the keys were not sticky you could transmit (log2(27)) 4.75 bits per characte
 ]
 
 ==== Alphabet size of new language
-From our previous example, if we were communicating with the 27 char language over sticky keys, using every character equally often, the uncertainty of the source $H(X)$ would be log2(27) = 4.75 bits. After receiving one output we still don't know which letter on that key was meant, so $H(X|Y)$ is log2(3) = 1.58 for most keys. (Note not exactly since: `pqrs` and `wxyz` have 4 letters and space is alone on key 0, which makes $H(X|Y)$ = 1.65 bits on average) So the mutual information of the experiment is about 3.10 bits. And the communcation needs post processing since $H(X|Y)$ is non zero.
+From our previous example, if we were communicating with the 27 char language over sticky keys, using every character equally often, the uncertainty of the source $H(X)$ would be log2(27) = 4.75 bits. After receiving one output we still don't know which letter on that key was meant, so $H(X|Y)$ is log2(3) = 1.58 for most keys. (Note not exactly since: `pqrs` and `wxyz` have 4 letters and space is alone on key 0, which makes $H(X|Y)$ = 1.65 bits on average) So the mutual information of the experiment is about 3.10 bits. And the communication needs postprocessing since $H(X|Y)$ is nonzero.
 
 If instead we use only our new language, the 9 keys equally often, then $H(X)$ = log2(9) and the output tells us exactly which key was pressed, so $H(X|Y)$ = 0 and the mutual information is log2(9) = 3.17 bits. That is more than the 3.11 bits we got from typing every letter equally often, and no other way of choosing what to send does better. $2^(I(X;Y))$ = 9 is another way of finding out the alphabet size of your new language; with which you could reliably communicate.
 

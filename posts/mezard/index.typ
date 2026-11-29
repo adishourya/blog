@@ -17,10 +17,10 @@ Prize in Physics for their contribution in the work of Boltzman machines. A
 mostly computer science problem.
 ]
 
+// The structure of the blog would be:
 = Part 1 Background
 == Basics of information theory
 #include("chap1.typ")
-
 == Introduction to combinatorial optimization
 == Probabilistic toolbox
 
