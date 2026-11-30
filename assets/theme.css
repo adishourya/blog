@@ -303,3 +303,17 @@ a.toc-title:hover { color: var(--accent); }
   .chapter-nav .up { grid-column: 1 / -1; grid-row: 2; text-align: center; }
 }
 *, *::before, *::after { animation: none !important; transition: none !important; }   /* no motion */
+
+/* ---------- Print (also used for the PDF export, see export.py) ---------- */
+@media print {
+  @page { margin: 16mm 14mm; }
+  .site-header, .site-footer, .side, .sheet-btn, .top-pill, .theme-toggle,
+  .read-meter, .read-mark, .flow-chapter-end, .export-links, .meta:has(.read-meter), .meta:has(.export-links) { display: none !important; }
+  html, body { background: #fff !important; }
+  .layout { display: block; padding: 0; }
+  .col, .page { padding: 0 !important; max-width: none; }
+  a { color: inherit; text-decoration: none; }
+  pre, table, figure, .figure-box, .callout { break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  .flow-chapter + .flow-chapter { break-before: page; }
+}

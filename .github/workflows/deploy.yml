@@ -22,8 +22,11 @@ jobs:
         with:
           typst-version: "0.15.1"
 
-      - name: Build site
+      - name: Build site (with Markdown and PDF exports)
         run: ./build.sh
+        env:
+          SITE_URL: https://adishourya.pages.dev
+          CHROME: google-chrome
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

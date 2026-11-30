@@ -8,6 +8,11 @@
 #import "lib/guides.typ": outline-of, chapters-of, chapter-path, chapter-body, guide-flow, pad2, plain, progress-bar, toc, chapter-nav, guide-sidebar, resume-box, guide-cards
 #import "posts/_posts.typ": guides
 
+// Download links for a guide's Markdown and PDF copies (made by export.py after the build).
+#let export-links(slug, base: "") = html.span(class: "export-links")[
+  #html.a(href: base + slug + ".pdf", download: slug + ".pdf")[PDF] · #html.a(href: base + slug + ".md", download: slug + ".md")[Markdown]
+]
+
 // Each guide's outline (contents, chapters, statuses), read from its headings once.
 #let outlines = guides.map(g => outline-of(g.body))
 
@@ -63,7 +68,7 @@
     #page-shell(
       path: g.slug + ".html",
       title: g.title,
-      info: (("source", g.source), ("progress", progress-bar(o, guide: g.slug))),
+      info: (("source", g.source), ("progress", progress-bar(o, guide: g.slug)), ("export", export-links(g.slug))),
       description: g.summary,
       accent: g.at("color", default: "sky"),
       sidebar: guide-sidebar(g.slug, o, g.title),
@@ -80,6 +85,7 @@
       ("chapter", [#pad2(c.num)]),
     )
     if c.pages != none { info.push(("pages", [#g.source, pp. #c.pages])) }
+    info.push(("export", export-links(g.slug, base: "../")))
     document(chapter-path(g.slug, c), title: plain(c.title))[
       #page-shell(
         path: chapter-path(g.slug, c),
