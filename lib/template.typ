@@ -114,6 +114,8 @@ var box=document.getElementById('resume');if(box){try{var d=JSON.parse(localStor
             }
           ]
         }
+        // wide tables scroll inside their own box instead of widening the whole page (phones)
+        #show table: it => html.div(class: "tablewrap")[#it]
         #body
       ]
       #if sidebar == none {

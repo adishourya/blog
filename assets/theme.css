@@ -179,7 +179,7 @@ h2[id], h3[id], .flow-chapter, #contents { scroll-margin-top: 24px; }
 
 /* ---------- figures, tables, code, maths ---------- */
 figure { margin: 1.8em 0; }
-.figure-box { padding: 1.2em 1.6ch; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.figure-box { overflow-x: auto; padding: 1.2em 1.6ch; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .figure-box > svg, .figure-box img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 .figure-box img { max-width: min(100%, 720px); }
 :root[data-theme="dark"] .figure-box img, :root[data-theme="dark"] .figure-box > svg { background: #fff; padding: 0.6em; border-radius: 6px; }
@@ -187,7 +187,8 @@ figcaption { margin-top: 0.8em; font-size: 0.82em; line-height: 1.7; color: var(
 table { border-collapse: collapse; font-size: 0.88em; margin: 1.2em 0; min-width: min(100%, 30rem); }
 th, td { text-align: left; padding: 0.45em 1.2ch; border-bottom: 1px solid var(--line); line-height: 1.6; }
 th { color: var(--muted); font-weight: var(--w-bold); }
-.tablewrap { overflow-x: auto; }
+.tablewrap { max-width: 100%; overflow-x: auto; margin: 1.2em 0; }
+.tablewrap > table { margin: 0; }
 pre, code, kbd { font-family: "Martian Mono", ui-monospace, monospace; font-stretch: 87.5%; }
 code { font-size: 0.9em; }
 pre {
